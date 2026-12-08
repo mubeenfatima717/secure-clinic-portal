@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - Clinic Portal{% endblock %}
+
+{% block content %}
+    <h1>My Appointments</h1>
+
+    {% if appointments %}
+        <!-- Table of my appointments -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Start Time</th>
+                    <th>Status</th>
+                    <th>Booked At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.doctor_name }}</td>
+                    <td>{{ appt.start_time }}</td>
+                    <td>{{ appt.status }}</td>
+                    <td>{{ appt.booked_at }}</td>
+                    <td>
+                        <!-- Link to the note page -->
+                        <a href="/notes/{{ appt.id }}">View note</a>
+
+                        <!-- Cancel only if booked and still in the future -->
+                        {% if appt.status == "booked" and appt.start_time > now %}
+                        <form method="POST" action="/cancel/{{ appt.id }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Cancel</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <!-- Message when there are no appointments -->
+        <p>You have no appointments yet.</p>
+    {% endif %}
+{% endblock %}

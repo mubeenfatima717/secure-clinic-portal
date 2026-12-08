@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Available Slots - Clinic Portal{% endblock %}
+
+{% block content %}
+    <h1>Available Slots</h1>
+
+    {% if slots %}
+        <!-- Table of open slots -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Start Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slot in slots %}
+                <tr>
+                    <td>{{ slot.doctor_name }}</td>
+                    <td>{{ slot.start_time }}</td>
+                    <td>
+                        <!-- Book this slot -->
+                        <form method="POST" action="/book/{{ slot.id }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Book</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <!-- Message when there are no slots -->
+        <p>No available slots right now.</p>
+    {% endif %}
+{% endblock %}
