@@ -1,4 +1,5 @@
 import bcrypt
+from cryptography.fernet import Fernet
 import config
 
 # hash a password using bcrypt if encryption is enabled
@@ -18,10 +19,20 @@ def check_password(password, hashed):
     hashed_bytes = hashed.encode("utf-8")
     return bcrypt.checkpw(password_bytes, hashed_bytes)
 
-# temporary version returns note text unchanged
+# encrypt a note using fernet if encryption is enabled
 def encrypt_note(text):
-    return text
+    if not config.ENCRYPTION:
+        return text
+    key = config.FERNET_KEY.encode("utf-8")
+    fernet = Fernet(key)
+    token = fernet.encrypt(text.encode("utf-8"))
+    return token.decode("utf-8")
 
-# temporary version returns note text unchanged
+# decrypt a note using fernet if encryption is enabled
 def decrypt_note(text):
-    return text
+    if not config.ENCRYPTION:
+        return text
+    key = config.FERNET_KEY.encode("utf-8")
+    fernet = Fernet(key)
+    plain_bytes = fernet.decrypt(text.encode("utf-8"))
+    return plain_bytes.decode("utf-8")

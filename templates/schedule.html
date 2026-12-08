@@ -3,59 +3,69 @@
 {% block title %}Doctor Schedule - Clinic Portal{% endblock %}
 
 {% block content %}
-    <h1>Doctor Schedule</h1>
+    <div class="card">
+        <div class="page-head">
+            <h1>Doctor Schedule</h1>
+            {% if appointments %}<span class="count-pill">{{ appointments|length }} total</span>{% endif %}
+        </div>
+        <p class="subtitle">Review patients, write notes and update visit status.</p>
 
-    {% if appointments %}
-        <!-- Table of appointments for this doctor -->
-        <table>
-            <thead>
-                <tr>
-                    <th>Patient</th>
-                    <th>Start Time</th>
-                    <th>Status</th>
-                    <th>Booked At</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for appt in appointments %}
-                <tr>
-                    <td>{{ appt.patient_name }}</td>
-                    <td>{{ appt.start_time }}</td>
-                    <td>{{ appt.status }}</td>
-                    <td>{{ appt.booked_at }}</td>
-                    <td>
-                        <!-- Write note only after the appointment has started -->
-                        {% if appt.status != "cancelled" and appt.start_time <= now %}
-                            <a href="/note/{{ appt.id }}/edit">Write / Edit Note</a><br>
-                        {% endif %}
+        {% if appointments %}
+            <!-- Table of appointments for this doctor -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Start Time</th>
+                            <th>Status</th>
+                            <th>Booked At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td data-label="Patient">{{ appt.patient_name }}</td>
+                            <td data-label="Start Time">{{ appt.start_time }}</td>
+                            <td data-label="Status"><span class="badge status-{{ appt.status }}">{{ appt.status|replace("_", " ") }}</span></td>
+                            <td data-label="Booked At">{{ appt.booked_at }}</td>
+                            <td data-label="Actions">
+                                <div class="actions">
+                                    <!-- Write note only after the appointment has started -->
+                                    {% if appt.status != "cancelled" and appt.start_time <= now %}
+                                        <a href="/note/{{ appt.id }}/edit" class="btn btn-primary btn-sm">Write / Edit Note</a>
+                                    {% endif %}
 
-                        <!-- View note for any appointment that is not cancelled -->
-                        {% if appt.status != "cancelled" %}
-                            <a href="/notes/{{ appt.id }}">View Note</a>
-                        {% endif %}
+                                    <!-- View note for any appointment that is not cancelled -->
+                                    {% if appt.status != "cancelled" %}
+                                        <a href="/notes/{{ appt.id }}" class="btn btn-secondary btn-sm">View Note</a>
+                                    {% endif %}
 
-                        <!-- Status buttons only for booked appointments that have started -->
-                        {% if appt.status == "booked" and appt.start_time <= now %}
-                            <form method="POST" action="/appointment/{{ appt.id }}/status">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="hidden" name="status" value="completed">
-                                <button type="submit">Mark Completed</button>
-                            </form>
+                                    <!-- Status buttons only for booked appointments that have started -->
+                                    {% if appt.status == "booked" and appt.start_time <= now %}
+                                        <form method="POST" action="/appointment/{{ appt.id }}/status">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
+                                        </form>
 
-                            <form method="POST" action="/appointment/{{ appt.id }}/status">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="hidden" name="status" value="no_show">
-                                <button type="submit">Mark No-Show</button>
-                            </form>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <!-- Message when there are no appointments -->
-        <p>No appointments scheduled.</p>
-    {% endif %}
+                                        <form method="POST" action="/appointment/{{ appt.id }}/status">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="no_show">
+                                            <button type="submit" class="btn btn-danger btn-sm">Mark No-Show</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Message when there are no appointments -->
+            <p class="empty-text">No appointments scheduled.</p>
+        {% endif %}
+    </div>
 {% endblock %}

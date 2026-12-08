@@ -3,23 +3,30 @@
 {% block title %}Medical Note - Clinic Portal{% endblock %}
 
 {% block content %}
-    <h1>Medical Note</h1>
+    <div class="card">
+        <div class="page-head"><h1>Medical Note</h1></div>
+        <p class="subtitle">Write or update the note for this appointment.</p>
 
-    <!-- Appointment details -->
-    <p><strong>Patient:</strong> {{ appointment.patient_name }}</p>
-    <p><strong>Start Time:</strong> {{ appointment.start_time }}</p>
-    <p><strong>Status:</strong> {{ appointment.status }}</p>
+        <!-- Appointment details -->
+        <div class="details">
+            <p><strong class="label">Patient</strong> {{ appointment.patient_name }}</p>
+            <p><strong class="label">Start Time</strong> {{ appointment.start_time }}</p>
+            <p><strong class="label">Status</strong> <span class="badge status-{{ appointment.status }}">{{ appointment.status|replace("_", " ") }}</span></p>
+        </div>
 
-    <!-- Note form -->
-    <form method="POST" action="/note/{{ appointment.id }}/edit">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Note form -->
+        <form method="POST" action="/note/{{ appointment.id }}/edit" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <label for="content">Note</label>
-        <textarea id="content" name="content" rows="6" required>{{ content }}</textarea>
+            <label for="content">Note</label>
+            <textarea id="content" name="content" rows="6" required>{{ content }}</textarea>
 
-        <button type="submit">Save Note</button>
-    </form>
+            <button type="submit" class="btn btn-primary" style="margin-top: 18px;">Save Note</button>
+        </form>
 
-    <!-- Link back to the schedule -->
-    <p><a href="/schedule">Back to Schedule</a></p>
+        <!-- Link back to the schedule -->
+        <div class="page-links">
+            <a href="/schedule" class="btn btn-secondary">Back to Schedule</a>
+        </div>
+    </div>
 {% endblock %}

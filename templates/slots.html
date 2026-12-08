@@ -3,36 +3,46 @@
 {% block title %}Available Slots - Clinic Portal{% endblock %}
 
 {% block content %}
-    <h1>Available Slots</h1>
+    <div class="card">
+        <div class="page-head">
+            <h1>Available Slots</h1>
+            {% if slots %}<span class="count-pill">{{ slots|length }} open</span>{% endif %}
+        </div>
+        <p class="subtitle">Pick a time that suits you and book it.</p>
 
-    {% if slots %}
-        <!-- Table of open slots -->
-        <table>
-            <thead>
-                <tr>
-                    <th>Doctor</th>
-                    <th>Start Time</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for slot in slots %}
-                <tr>
-                    <td>{{ slot.doctor_name }}</td>
-                    <td>{{ slot.start_time }}</td>
-                    <td>
-                        <!-- Book this slot -->
-                        <form method="POST" action="/book/{{ slot.id }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit">Book</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <!-- Message when there are no slots -->
-        <p>No available slots right now.</p>
-    {% endif %}
+        {% if slots %}
+            <!-- Table of open slots -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Start Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        <tr>
+                            <td data-label="Doctor">{{ slot.doctor_name }}</td>
+                            <td data-label="Start Time">{{ slot.start_time }}</td>
+                            <td data-label="Action">
+                                <!-- Book this slot -->
+                                <div class="actions">
+                                    <form method="POST" action="/book/{{ slot.id }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-primary btn-sm">Book</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- Message when there are no slots -->
+            <p class="empty-text">No available slots right now.</p>
+        {% endif %}
+    </div>
 {% endblock %}

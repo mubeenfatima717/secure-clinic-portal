@@ -3,28 +3,32 @@
 {% block title %}Register - Clinic Portal{% endblock %}
 
 {% block content %}
-    <h1>Patient Registration</h1>
+    <div class="card auth-card">
+        <div class="emblem"></div>
+        <div class="page-head"><h1>Patient Registration</h1></div>
+        <p class="subtitle">Create an account to book your visits.</p>
 
-    <!-- Registration form -->
-    <form method="POST" action="/register">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Registration form -->
+        <form method="POST" action="/register" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required>
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
 
-        <label for="password">Password</label>
-        <!-- Password box with show/hide button -->
-        <div class="password-box">
-            <input type="password" id="password" name="password" minlength="8" required>
-            <button type="button" id="toggle-btn" class="toggle-btn" onclick="togglePassword()">👁 Show</button>
-        </div>
+            <label for="password">Password</label>
+            <!-- Password box with show/hide button -->
+            <div class="password-box">
+                <input type="password" id="password" name="password" minlength="8" required>
+                <button type="button" id="toggle-btn" class="toggle-btn" onclick="togglePassword()">👁 Show</button>
+            </div>
 
-        <button type="submit">Register</button>
-    </form>
+            <button type="submit" class="btn btn-primary btn-block">Register</button>
+        </form>
 
-    <!-- Link for users who already have an account -->
-    <p>Already have an account? <a href="/login">Login here</a></p>
+        <!-- Link for users who already have an account -->
+        <p class="auth-note">Already have an account? <a href="/login">Login here</a></p>
+    </div>
 {% endblock %}

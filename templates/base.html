@@ -21,9 +21,10 @@
 
         {% elif session.get("role") == "patient" %}
             <!-- Links for patients -->
-            <span class="user-name">{{ session.get("name") }}</span>
             <a href="/slots">Available Slots</a>
             <a href="/appointments">My Appointments</a>
+            <span class="user-name">{{ session.get("name") }}</span>
+            <span class="role-badge role-{{ session.get("role") }}">{{ session.get("role") }}</span>
             <form method="POST" action="/logout" class="logout-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit">Logout</button>
@@ -31,8 +32,9 @@
 
         {% elif session.get("role") == "doctor" %}
             <!-- Links for doctors -->
-            <span class="user-name">{{ session.get("name") }}</span>
             <a href="/schedule">My Schedule</a>
+            <span class="user-name">{{ session.get("name") }}</span>
+            <span class="role-badge role-{{ session.get("role") }}">{{ session.get("role") }}</span>
             <form method="POST" action="/logout" class="logout-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit">Logout</button>

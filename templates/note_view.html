@@ -3,29 +3,36 @@
 {% block title %}Appointment Note - Clinic Portal{% endblock %}
 
 {% block content %}
-    <h1>Appointment Note</h1>
+    <div class="card">
+        <div class="page-head"><h1>Appointment Note</h1></div>
+        <p class="subtitle">Details and medical note for this appointment.</p>
 
-    <!-- Appointment details -->
-    <p><strong>Doctor:</strong> {{ appointment.doctor_name }}</p>
-    <p><strong>Patient:</strong> {{ appointment.patient_name }}</p>
-    <p><strong>Start Time:</strong> {{ appointment.start_time }}</p>
-    <p><strong>Status:</strong> {{ appointment.status }}</p>
+        <!-- Appointment details -->
+        <div class="details">
+            <p><strong class="label">Doctor</strong> {{ appointment.doctor_name }}</p>
+            <p><strong class="label">Patient</strong> {{ appointment.patient_name }}</p>
+            <p><strong class="label">Start Time</strong> {{ appointment.start_time }}</p>
+            <p><strong class="label">Status</strong> <span class="badge status-{{ appointment.status }}">{{ appointment.status|replace("_", " ") }}</span></p>
+        </div>
 
-    <!-- Show the note if it exists -->
-    {% if note %}
-        <p>{{ content }}</p>
-        <p>Last updated: {{ updated_at }}</p>
-    {% else %}
-        <p>No note has been written for this appointment yet.</p>
-    {% endif %}
-
-    <!-- Links depend on the role -->
-    {% if session.get("role") == "doctor" %}
-        <p><a href="/schedule">Back to Schedule</a></p>
-        {% if appointment.status != "cancelled" %}
-            <p><a href="/note/{{ appointment.id }}/edit">Edit Note</a></p>
+        <!-- Show the note if it exists -->
+        {% if note %}
+            <p class="note-box">{{ content }}</p>
+            <p class="note-meta">Last updated: {{ updated_at }}</p>
+        {% else %}
+            <p class="empty-text">No note has been written for this appointment yet.</p>
         {% endif %}
-    {% else %}
-        <p><a href="/appointments">Back to My Appointments</a></p>
-    {% endif %}
+
+        <!-- Links depend on the role -->
+        <div class="page-links">
+            {% if session.get("role") == "doctor" %}
+                <a href="/schedule" class="btn btn-secondary">Back to Schedule</a>
+                {% if appointment.status != "cancelled" %}
+                    <a href="/note/{{ appointment.id }}/edit" class="btn btn-primary">Edit Note</a>
+                {% endif %}
+            {% else %}
+                <a href="/appointments" class="btn btn-secondary">Back to My Appointments</a>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}
