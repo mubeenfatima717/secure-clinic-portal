@@ -17,3 +17,11 @@ def check_password(password, hashed):
     password_bytes = password.encode("utf-8")
     hashed_bytes = hashed.encode("utf-8")
     return bcrypt.checkpw(password_bytes, hashed_bytes)
+
+# temporary version returns note text unchanged
+def encrypt_note(text):
+    return text
+
+# temporary version returns note text unchanged
+def decrypt_note(text):
+    return text
