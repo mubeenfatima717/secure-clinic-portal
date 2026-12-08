@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Note - Clinic Portal{% endblock %}
+
+{% block content %}
+    <h1>Medical Note</h1>
+
+    <!-- Appointment details -->
+    <p><strong>Patient:</strong> {{ appointment.patient_name }}</p>
+    <p><strong>Start Time:</strong> {{ appointment.start_time }}</p>
+    <p><strong>Status:</strong> {{ appointment.status }}</p>
+
+    <!-- Note form -->
+    <form method="POST" action="/note/{{ appointment.id }}/edit">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="content">Note</label>
+        <textarea id="content" name="content" rows="6" required>{{ content }}</textarea>
+
+        <button type="submit">Save Note</button>
+    </form>
+
+    <!-- Link back to the schedule -->
+    <p><a href="/schedule">Back to Schedule</a></p>
+{% endblock %}

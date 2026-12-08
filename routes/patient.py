@@ -5,6 +5,7 @@ from database import query, execute
 from security.access import login_required, role_required, owns_appointment
 from security.anti_hoarding import can_book
 from security.audit import log_event
+from security.crypto import decrypt_note
 
 patient_bp = Blueprint("patient", __name__)
 
@@ -116,3 +117,51 @@ def cancel(appointment_id):
     )
     flash("Appointment cancelled.")
     return redirect(url_for("patient.appointments"))
+
+
+# view the note for an appointment (patient or assigned doctor)
+@patient_bp.route("/notes/<int:appointment_id>")
+@login_required
+def view_note(appointment_id):
+    user_id = session["user_id"]
+    if not owns_appointment(user_id, appointment_id):
+        log_event(user_id, "access_denied", appointment_id, request.remote_addr)
+        abort(403)
+
+    appt = query(
+        "SELECT appointments.id, appointments.status, slots.start_time, "
+        "patients.name AS patient_name, doctors.name AS doctor_name "
+        "FROM appointments "
+        "JOIN slots ON appointments.slot_id = slots.id "
+        "JOIN users AS patients ON appointments.patient_id = patients.id "
+        "JOIN users AS doctors ON slots.doctor_id = doctors.id "
+        "WHERE appointments.id = ?",
+        (appointment_id,),
+        one=True,
+    )
+    if appt is None:
+        flash("Appointment not found.")
+        if session.get("role") == "doctor":
+            return redirect(url_for("doctor.schedule"))
+        return redirect(url_for("patient.appointments"))
+
+    note = query(
+        "SELECT * FROM notes WHERE appointment_id = ?",
+        (appointment_id,),
+        one=True,
+    )
+
+    content = ""
+    updated_at = ""
+    if note:
+        content = decrypt_note(note["content"])
+        updated_at = note["updated_at"]
+        log_event(user_id, "note_viewed", appointment_id, request.remote_addr)
+
+    return render_template(
+        "note_view.html",
+        appointment=appt,
+        note=note,
+        content=content,
+        updated_at=updated_at,
+    )

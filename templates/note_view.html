@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment Note - Clinic Portal{% endblock %}
+
+{% block content %}
+    <h1>Appointment Note</h1>
+
+    <!-- Appointment details -->
+    <p><strong>Doctor:</strong> {{ appointment.doctor_name }}</p>
+    <p><strong>Patient:</strong> {{ appointment.patient_name }}</p>
+    <p><strong>Start Time:</strong> {{ appointment.start_time }}</p>
+    <p><strong>Status:</strong> {{ appointment.status }}</p>
+
+    <!-- Show the note if it exists -->
+    {% if note %}
+        <p>{{ content }}</p>
+        <p>Last updated: {{ updated_at }}</p>
+    {% else %}
+        <p>No note has been written for this appointment yet.</p>
+    {% endif %}
+
+    <!-- Links depend on the role -->
+    {% if session.get("role") == "doctor" %}
+        <p><a href="/schedule">Back to Schedule</a></p>
+        {% if appointment.status != "cancelled" %}
+            <p><a href="/note/{{ appointment.id }}/edit">Edit Note</a></p>
+        {% endif %}
+    {% else %}
+        <p><a href="/appointments">Back to My Appointments</a></p>
+    {% endif %}
+{% endblock %}

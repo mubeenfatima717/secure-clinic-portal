@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Schedule - Clinic Portal{% endblock %}
+
+{% block content %}
+    <h1>Doctor Schedule</h1>
+
+    {% if appointments %}
+        <!-- Table of appointments for this doctor -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Start Time</th>
+                    <th>Status</th>
+                    <th>Booked At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.patient_name }}</td>
+                    <td>{{ appt.start_time }}</td>
+                    <td>{{ appt.status }}</td>
+                    <td>{{ appt.booked_at }}</td>
+                    <td>
+                        <!-- Note links, not for cancelled appointments -->
+                        {% if appt.status != "cancelled" %}
+                            <a href="/note/{{ appt.id }}/edit">Write / Edit Note</a><br>
+                            <a href="/notes/{{ appt.id }}">View Note</a>
+                        {% endif %}
+
+                        <!-- Status buttons, only for booked appointments -->
+                        {% if appt.status == "booked" %}
+                            <form method="POST" action="/appointment/{{ appt.id }}/status">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="status" value="completed">
+                                <button type="submit">Mark Completed</button>
+                            </form>
+
+                            <form method="POST" action="/appointment/{{ appt.id }}/status">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="status" value="no_show">
+                                <button type="submit">Mark No-Show</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <!-- Message when there are no appointments -->
+        <p>No appointments scheduled.</p>
+    {% endif %}
+{% endblock %}
