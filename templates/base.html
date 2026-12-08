@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Page title, child pages can change it -->
+    <title>{% block title %}Clinic Portal{% endblock %}</title>
+    <!-- Link to the CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <span class="brand">Clinic Portal</span>
+
+        {% if not session.get("user_id") %}
+            <!-- Links for visitors who are not logged in -->
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+
+        {% elif session.get("role") == "patient" %}
+            <!-- Links for patients -->
+            <span class="user-name">{{ session.get("name") }}</span>
+            <a href="/slots">Available Slots</a>
+            <a href="/appointments">My Appointments</a>
+            <form method="POST" action="/logout" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+
+        {% elif session.get("role") == "doctor" %}
+            <!-- Links for doctors -->
+            <span class="user-name">{{ session.get("name") }}</span>
+            <a href="/schedule">My Schedule</a>
+            <form method="POST" action="/logout" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Logout</button>
+            </form>
+        {% endif %}
+    </nav>
+
+    <!-- Flash messages: outside the content block so child pages cannot replace it -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main page content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        function togglePassword() {
+            var field = document.getElementById("password");
+            var button = document.getElementById("toggle-btn");
+            if (field.type === "password") {
+                field.type = "text";
+                button.textContent = "👁 Hide";
+            } else {
+                field.type = "password";
+                button.textContent = "👁 Show";
+            }
+        }
+    </script>
+
+</body>
+</html>

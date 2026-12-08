@@ -1,0 +1,84 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from database import query, execute
+from security.crypto import hash_password, check_password
+from security.lockout import is_locked, record_failure, reset_failures
+from security.audit import log_event
+from security.access import login_required
+
+auth_bp = Blueprint("auth", __name__)
+
+# register a new patient account
+@auth_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not name or not email or not password:
+            flash("All fields are required.")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.")
+            return render_template("register.html")
+
+        existing = query("SELECT id FROM users WHERE email = ?", (email,), one=True)
+        if existing:
+            flash("Email is already registered.")
+            return render_template("register.html")
+
+        password_hash = hash_password(password)
+        execute(
+            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
+            (name, email, password_hash, "patient"),
+        )
+        flash("Account created. You can log in now.")
+        return redirect(url_for("auth.login"))
+
+    return render_template("register.html")
+
+# log in a patient or doctor
+@auth_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if is_locked(email):
+            flash("Account is temporarily locked. Try again later.")
+            return render_template("login.html")
+
+        user = query("SELECT * FROM users WHERE email = ?", (email,), one=True)
+
+        if user is None:
+            record_failure(email)
+            log_event(None, "login_failed", None, request.remote_addr)
+            flash("Invalid email or password.")
+            return render_template("login.html")
+
+        if not check_password(password, user["password_hash"]):
+            record_failure(email)
+            log_event(user["id"], "login_failed", user["id"], request.remote_addr)
+            flash("Invalid email or password.")
+            return render_template("login.html")
+
+        reset_failures(email)
+        session.clear()
+        session["user_id"] = user["id"]
+        session["role"] = user["role"]
+        session["name"] = user["name"]
+
+        if user["role"] == "doctor":
+            return redirect("/schedule")
+        return redirect("/slots")
+
+    return render_template("login.html")
+
+# log out the current user
+@auth_bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    session.clear()
+    flash("You have been logged out.")
+    return redirect(url_for("auth.login"))
