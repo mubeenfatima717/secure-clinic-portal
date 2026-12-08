@@ -25,14 +25,18 @@
                     <td>{{ appt.status }}</td>
                     <td>{{ appt.booked_at }}</td>
                     <td>
-                        <!-- Note links, not for cancelled appointments -->
-                        {% if appt.status != "cancelled" %}
+                        <!-- Write note only after the appointment has started -->
+                        {% if appt.status != "cancelled" and appt.start_time <= now %}
                             <a href="/note/{{ appt.id }}/edit">Write / Edit Note</a><br>
+                        {% endif %}
+
+                        <!-- View note for any appointment that is not cancelled -->
+                        {% if appt.status != "cancelled" %}
                             <a href="/notes/{{ appt.id }}">View Note</a>
                         {% endif %}
 
-                        <!-- Status buttons, only for booked appointments -->
-                        {% if appt.status == "booked" %}
+                        <!-- Status buttons only for booked appointments that have started -->
+                        {% if appt.status == "booked" and appt.start_time <= now %}
                             <form method="POST" action="/appointment/{{ appt.id }}/status">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <input type="hidden" name="status" value="completed">

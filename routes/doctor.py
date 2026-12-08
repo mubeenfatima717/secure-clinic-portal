@@ -13,6 +13,7 @@ doctor_bp = Blueprint("doctor", __name__)
 @role_required("doctor")
 def schedule():
     doctor_id = session["user_id"]
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     appts = query(
         "SELECT appointments.id, appointments.status, appointments.booked_at, "
         "slots.start_time, users.name AS patient_name "
@@ -23,7 +24,7 @@ def schedule():
         "ORDER BY slots.start_time ASC",
         (doctor_id,),
     )
-    return render_template("schedule.html", appointments=appts)
+    return render_template("schedule.html", appointments=appts, now=now_str)
 
 # write or edit a medical note for an appointment
 @doctor_bp.route("/note/<int:appointment_id>/edit", methods=["GET", "POST"])
@@ -50,6 +51,11 @@ def write_note(appointment_id):
 
     if appt["status"] == "cancelled":
         flash("Cannot write a note for a cancelled appointment.")
+        return redirect(url_for("doctor.schedule"))
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if appt["start_time"] > now_str:
+        flash("Appointment hasn't started yet")
         return redirect(url_for("doctor.schedule"))
 
     existing_note = query(
@@ -103,13 +109,25 @@ def mark_status(appointment_id):
         flash("Invalid status.")
         return redirect(url_for("doctor.schedule"))
 
-    appt = query("SELECT id, status FROM appointments WHERE id = ?", (appointment_id,), one=True)
+    appt = query(
+        "SELECT appointments.id, appointments.status, slots.start_time "
+        "FROM appointments "
+        "JOIN slots ON appointments.slot_id = slots.id "
+        "WHERE appointments.id = ?",
+        (appointment_id,),
+        one=True,
+    )
     if appt is None:
         flash("Appointment not found.")
         return redirect(url_for("doctor.schedule"))
 
     if appt["status"] != "booked":
         flash("Only booked appointments can be updated.")
+        return redirect(url_for("doctor.schedule"))
+
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if appt["start_time"] > now_str:
+        flash("Appointment hasn't started yet")
         return redirect(url_for("doctor.schedule"))
 
     execute(
