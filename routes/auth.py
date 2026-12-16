@@ -23,6 +23,11 @@ def register():
             flash("Password must be at least 8 characters.")
             return render_template("register.html")
 
+        # bcrypt only accepts 72 bytes, and some characters take more than one byte
+        if len(password.encode("utf-8")) > 72:
+            flash("Password is too long. The limit is 72 bytes (72 plain English characters).")
+            return render_template("register.html")
+
         existing = query("SELECT id FROM users WHERE email = ?", (email,), one=True)
         if existing:
             flash("Email is already registered.")

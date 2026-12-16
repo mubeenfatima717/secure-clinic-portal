@@ -16,6 +16,9 @@ def check_password(password, hashed):
     if not config.ENCRYPTION:
         return password == hashed
     password_bytes = password.encode("utf-8")
+    # bcrypt raises an error above 72 bytes, so treat it as a wrong password
+    if len(password_bytes) > 72:
+        return False
     hashed_bytes = hashed.encode("utf-8")
     return bcrypt.checkpw(password_bytes, hashed_bytes)
 
