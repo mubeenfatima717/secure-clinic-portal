@@ -50,21 +50,25 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
+        user = query("SELECT * FROM users WHERE email = ?", (email,), one=True)
+
+        # a locked account refuses every login, even with the right password
         if is_locked(email):
+            log_event(user["id"], "login_while_locked", user["id"], request.remote_addr)
             flash("Account is temporarily locked. Try again later.")
             return render_template("login.html")
 
-        user = query("SELECT * FROM users WHERE email = ?", (email,), one=True)
-
+        # no such account, so save the email that was tried
         if user is None:
-            record_failure(email)
-            log_event(None, "login_failed", None, request.remote_addr)
+            log_event(None, "login_failed", None, request.remote_addr, email)
             flash("Invalid email or password.")
             return render_template("login.html")
 
         if not check_password(password, user["password_hash"]):
-            record_failure(email)
+            locked_now = record_failure(email)
             log_event(user["id"], "login_failed", user["id"], request.remote_addr)
+            if locked_now:
+                log_event(user["id"], "account_locked", user["id"], request.remote_addr)
             flash("Invalid email or password.")
             return render_template("login.html")
 
