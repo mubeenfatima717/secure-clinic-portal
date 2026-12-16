@@ -1,4 +1,4 @@
-from flask import Flask, session, redirect, url_for
+from flask import Flask, session, request, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 import config
@@ -30,6 +30,13 @@ app.register_blueprint(doctor_bp)
 
 # apply rate limits after blueprints are registered
 limiter = setup_rate_limits(app)
+
+# tell the browser not to keep logged-in pages, so Back after logout shows nothing
+@app.after_request
+def no_store(response):
+    if session.get("user_id") and request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 # redirect home page by user role or to login
 @app.route("/")
