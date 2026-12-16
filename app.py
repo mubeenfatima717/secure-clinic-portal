@@ -1,5 +1,6 @@
 from flask import Flask, session, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 import config
 from database import close_db
 from routes.auth import auth_bp
@@ -10,6 +11,11 @@ from security.lockout import setup_rate_limits
 # create the flask app and load settings
 app = Flask(__name__)
 app.config.from_object(config)
+
+# the live host puts a proxy in front, so read the visitor ip from the header it adds
+# never do this without a proxy: anyone could fake the header and dodge the rate limit
+if config.PRODUCTION:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
 # turn on csrf protection for all post forms
 csrf = CSRFProtect(app)
