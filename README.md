@@ -101,9 +101,9 @@ These are always on: login check, CSRF tokens, SQL parameters, escaped output, H
 
 Use a copy of the folder, so a switch set to `False` is never committed.
 
-1. Copy the whole project folder, including `venv` and `.env`. Open a terminal in the copy.
+1. Copy the project folder with its `.env` (`venv` is not needed). In the terminal where the virtual environment is active, `cd` into the copy.
 2. Set one switch to `False` in the copy's `config.py`.
-3. For `ENCRYPTION`, run `python seed.py` too, because it uses a different database file.
+3. For `ENCRYPTION`, run `python seed.py` again after each change, because it uses a different database file.
 4. Start the app again and run the attack. It works.
 5. Set the switch back to `True`, restart, and run the attack again. It is blocked.
 
