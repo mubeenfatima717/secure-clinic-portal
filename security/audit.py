@@ -1,10 +1,57 @@
+import hashlib
+import hmac
 from datetime import datetime
-from database import execute
+import config
+from database import execute, query
 
-# record an event in the audit_log table
+_GENESIS_HASH = "GENESIS"
+
+
+def _audit_key():
+    secret = config.SECRET_KEY or "dev-audit-fallback-key"
+    return secret.encode("utf-8")
+
+
+def _compute_entry_hash(prev_hash, user_id, action, target_id, ip, time_str):
+    payload = f"{prev_hash}|{user_id}|{action}|{target_id}|{ip}|{time_str}".encode("utf-8")
+    return hmac.new(_audit_key(), payload, hashlib.sha256).hexdigest()
+
+
+# record an event in the audit_log table with an HMAC-SHA256 hash chain
 def log_event(user_id, action, target_id, ip):
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    execute(
-        "INSERT INTO audit_log (user_id, action, target_id, ip, time) VALUES (?, ?, ?, ?, ?)",
-        (user_id, action, target_id, ip, now_str),
+    last = query(
+        "SELECT entry_hash FROM audit_log ORDER BY id DESC LIMIT 1",
+        one=True,
     )
+    prev_hash = last["entry_hash"] if (last and last["entry_hash"]) else _GENESIS_HASH
+    entry_hash = _compute_entry_hash(prev_hash, user_id, action, target_id, ip, now_str)
+    execute(
+        "INSERT INTO audit_log (user_id, action, target_id, ip, time, prev_hash, entry_hash) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, action, target_id, ip, now_str, prev_hash, entry_hash),
+    )
+
+
+# verify the integrity of the entire audit_log hash chain
+def verify_audit_chain():
+    rows = query(
+        "SELECT id, user_id, action, target_id, ip, time, prev_hash, entry_hash "
+        "FROM audit_log ORDER BY id ASC"
+    )
+    expected_prev = _GENESIS_HASH
+    for row in rows:
+        if row["prev_hash"] != expected_prev:
+            return False, row["id"]
+        expected_hash = _compute_entry_hash(
+            row["prev_hash"],
+            row["user_id"],
+            row["action"],
+            row["target_id"],
+            row["ip"],
+            row["time"],
+        )
+        if not hmac.compare_digest(row["entry_hash"] or "", expected_hash):
+            return False, row["id"]
+        expected_prev = row["entry_hash"]
+    return True, None

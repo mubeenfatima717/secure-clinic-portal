@@ -129,7 +129,8 @@ def view_note(appointment_id):
         abort(403)
 
     appt = query(
-        "SELECT appointments.id, appointments.status, slots.start_time, "
+        "SELECT appointments.id, appointments.status, appointments.patient_id, "
+        "slots.doctor_id, slots.start_time, "
         "patients.name AS patient_name, doctors.name AS doctor_name "
         "FROM appointments "
         "JOIN slots ON appointments.slot_id = slots.id "
@@ -154,7 +155,12 @@ def view_note(appointment_id):
     content = ""
     updated_at = ""
     if note:
-        content = decrypt_note(note["content"])
+        content = decrypt_note(
+            note["content"],
+            appointment_id=appointment_id,
+            patient_id=appt["patient_id"],
+            doctor_id=appt["doctor_id"],
+        )
         updated_at = note["updated_at"]
         log_event(user_id, "note_viewed", appointment_id, request.remote_addr)
 

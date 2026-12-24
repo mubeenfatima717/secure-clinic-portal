@@ -40,7 +40,9 @@ CREATE TABLE IF NOT EXISTS audit_log (
     action TEXT NOT NULL,
     target_id INTEGER,
     ip TEXT,
-    time TEXT NOT NULL
+    time TEXT NOT NULL,
+    prev_hash TEXT,
+    entry_hash TEXT
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_appointments_active_slot
