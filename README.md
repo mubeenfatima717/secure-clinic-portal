@@ -12,7 +12,15 @@ Live site: *(link will be added after deployment)*
 | Mubeen Fatima (576677) | A04 Cryptographic Failures | `security/crypto.py`, `routes/patient.py` |
 | Muhammad Asad Noor (542036) | A07 Authentication Failures | `security/lockout.py`, `security/audit.py`, `routes/auth.py` |
 
-Built with Flask, SQLite, bcrypt, Fernet (cryptography), Flask-WTF and Flask-Limiter.
+Built with Flask, SQLite, bcrypt, cryptography, Flask-WTF and Flask-Limiter.
+
+## Security features
+
+1. **Access control (A01).** Patients and doctors have separate roles, and every request for an appointment or note checks who owns it.
+2. **Hashing and encryption (A04).** Passwords are bcrypt hashes. Notes use our ClinicChaff-v1 format: the note is padded to hide its length, encrypted with AES-256-GCM, mixed with 64 random bytes, then encrypted again with ChaCha20-Poly1305. The three keys come from `FERNET_KEY` through HKDF. A note is tied to its appointment, patient and doctor, so it cannot be copied onto another appointment. Older Fernet notes can still be read.
+3. **Lockout and rate limits (A07).** 5 wrong passwords lock an account for 15 minutes. Login and booking allow 10 requests per minute from one IP.
+4. **Audit log.** Failed logins, lockouts, notes opened or saved, and refused requests are recorded. Each row is linked to the one before it with an HMAC, so edits can be detected.
+5. **Anti-hoarding.** Fast bookings, cancellations and no-shows lower a patient's booking limit.
 
 ## Install
 
@@ -52,7 +60,7 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 ```
 
 - `SECRET_KEY` (first command) signs the session cookie and the CSRF tokens.
-- `FERNET_KEY` (second command) encrypts the notes. If it changes, old notes cannot be read.
+- `FERNET_KEY` (second command) protects the notes. If it changes, old notes cannot be read.
 - `PRODUCTION=1` is for the live server only. It turns on the Secure cookie flag and reads the visitor IP from the host's proxy. On a laptop it would stop logins from working.
 
 `.env` and the `.db` files are in `.gitignore` and must never be committed.
@@ -72,6 +80,20 @@ flask run
 ```
 
 Open http://127.0.0.1:5000. `python app.py` also works. It turns on debug mode, so use it only while coding.
+
+## Tests
+
+```
+python -m unittest discover -s tests -v
+```
+
+The tests use a temporary database. To check the audit log of the real one for edits:
+
+```
+python -c "from app import app; from security.audit import verify_audit_chain; app.app_context().push(); print(verify_audit_chain())"
+```
+
+`(True, None)` means nothing was changed. Otherwise it gives the id of the first bad row.
 
 ## Test accounts
 
@@ -121,6 +143,8 @@ Use a copy of the folder, so a switch set to `False` is never committed.
 - Sessions are signed cookies. Logging out clears the cookie, but a copy made earlier still works.
 - Rate limit counters are in memory, so they reset on restart and are not shared between processes.
 - Requests stopped by the rate limit (429) are not written to the audit log.
+- The audit check cannot see that the newest rows were deleted, and anyone who has `SECRET_KEY` could rebuild the chain.
+- ClinicChaff-v1 is our own combination of standard ciphers and has not been reviewed by experts.
 - Anti-hoarding cannot stop one person who makes many accounts.
 - SQLite and a key in `.env` are fine for a class project, not for a real clinic.
 - There is no email verification and no password reset.

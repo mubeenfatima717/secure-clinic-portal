@@ -88,7 +88,12 @@ def seed():
             "INSERT INTO notes (appointment_id, content, updated_at) VALUES (?, ?, ?)",
             (
                 appt_1,
-                encrypt_note("Mild seasonal flu. Rest and plenty of water for five days. Come back if the fever returns."),
+                encrypt_note(
+                    "Mild seasonal flu. Rest and plenty of water for five days. Come back if the fever returns.",
+                    appointment_id=appt_1,
+                    patient_id=pat1_id,
+                    doctor_id=doc1_id,
+                ),
                 (past_1_dt + timedelta(minutes=20)).strftime("%Y-%m-%d %H:%M:%S"),
             ),
         )

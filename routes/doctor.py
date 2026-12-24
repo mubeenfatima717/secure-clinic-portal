@@ -37,7 +37,8 @@ def write_note(appointment_id):
         abort(403)
 
     appt = query(
-        "SELECT appointments.id, appointments.status, slots.start_time, users.name AS patient_name "
+        "SELECT appointments.id, appointments.status, appointments.patient_id, "
+        "slots.doctor_id, slots.start_time, users.name AS patient_name "
         "FROM appointments "
         "JOIN slots ON appointments.slot_id = slots.id "
         "JOIN users ON appointments.patient_id = users.id "
@@ -70,7 +71,12 @@ def write_note(appointment_id):
             flash("Note content cannot be empty.")
             return render_template("note_form.html", appointment=appt, content="")
 
-        encrypted = encrypt_note(content)
+        encrypted = encrypt_note(
+            content,
+            appointment_id=appointment_id,
+            patient_id=appt["patient_id"],
+            doctor_id=appt["doctor_id"],
+        )
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         if existing_note:
@@ -90,7 +96,12 @@ def write_note(appointment_id):
 
     plain_content = ""
     if existing_note:
-        plain_content = decrypt_note(existing_note["content"])
+        plain_content = decrypt_note(
+            existing_note["content"],
+            appointment_id=appointment_id,
+            patient_id=appt["patient_id"],
+            doctor_id=appt["doctor_id"],
+        )
 
     return render_template("note_form.html", appointment=appt, content=plain_content)
 
