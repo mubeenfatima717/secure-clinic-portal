@@ -99,8 +99,8 @@ def seed():
         )
 
         # add 62 future slots (31 for each doctor), about 30 days ahead
-        soon_1 = (now + timedelta(hours=6)).strftime("%Y-%m-%d %H:%M:%S")
-        soon_2 = (now + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
+        soon_1 = (now + timedelta(hours=6)).replace(minute=0, second=0).strftime("%Y-%m-%d %H:%M:%S")
+        soon_2 = (now + timedelta(hours=8)).replace(minute=0, second=0).strftime("%Y-%m-%d %H:%M:%S")
         execute("INSERT INTO slots (doctor_id, start_time) VALUES (?, ?)", (doc1_id, soon_1))
         execute("INSERT INTO slots (doctor_id, start_time) VALUES (?, ?)", (doc2_id, soon_2))
 

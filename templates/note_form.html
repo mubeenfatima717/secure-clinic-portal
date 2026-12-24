@@ -10,7 +10,7 @@
         <!-- Appointment details -->
         <div class="details">
             <p><strong class="label">Patient</strong> {{ appointment.patient_name }}</p>
-            <p><strong class="label">Start Time</strong> {{ appointment.start_time }}</p>
+            <p><strong class="label">Start Time</strong> {{ appointment.start_time|nice_time }}</p>
             <p><strong class="label">Status</strong> <span class="badge status-{{ appointment.status }}">{{ appointment.status|replace("_", " ") }}</span></p>
         </div>
 

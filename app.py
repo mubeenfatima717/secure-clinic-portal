@@ -1,3 +1,4 @@
+from datetime import datetime
 from flask import Flask, session, request, redirect, url_for, render_template
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -37,6 +38,11 @@ def no_store(response):
     if session.get("user_id") and request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"
     return response
+
+# show a stored time like 25 Dec 2026, 10:00 AM
+@app.template_filter("nice_time")
+def nice_time(value):
+    return datetime.strptime(value, "%Y-%m-%d %H:%M:%S").strftime("%d %b %Y, %I:%M %p")
 
 # show our own page when access control blocks a request
 @app.errorhandler(403)

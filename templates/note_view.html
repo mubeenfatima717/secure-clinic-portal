@@ -11,14 +11,14 @@
         <div class="details">
             <p><strong class="label">Doctor</strong> {{ appointment.doctor_name }}</p>
             <p><strong class="label">Patient</strong> {{ appointment.patient_name }}</p>
-            <p><strong class="label">Start Time</strong> {{ appointment.start_time }}</p>
+            <p><strong class="label">Start Time</strong> {{ appointment.start_time|nice_time }}</p>
             <p><strong class="label">Status</strong> <span class="badge status-{{ appointment.status }}">{{ appointment.status|replace("_", " ") }}</span></p>
         </div>
 
         <!-- Show the note if it exists -->
         {% if note %}
             <p class="note-box">{{ content }}</p>
-            <p class="note-meta">Last updated: {{ updated_at }}</p>
+            <p class="note-meta">Last updated: {{ updated_at|nice_time }}</p>
         {% else %}
             <p class="empty-text">No note has been written for this appointment yet.</p>
         {% endif %}
