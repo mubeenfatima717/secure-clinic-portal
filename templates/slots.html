@@ -25,7 +25,7 @@
                         {% for slot in slots %}
                         <tr>
                             <td data-label="Doctor">{{ slot.doctor_name }}</td>
-                            <td data-label="Start Time">{{ slot.start_time }}</td>
+                            <td data-label="Start Time">{{ slot.start_time|nice_time }}</td>
                             <td data-label="Action">
                                 <!-- Book this slot -->
                                 <div class="actions">

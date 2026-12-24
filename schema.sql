@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     target_id INTEGER,
     ip TEXT,
     time TEXT NOT NULL,
+    email TEXT,
     prev_hash TEXT,
     entry_hash TEXT
 );

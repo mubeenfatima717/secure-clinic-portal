@@ -24,9 +24,10 @@ def is_locked(email):
     return False
 
 # increase failed attempts and lock for 15 minutes at 5 failures
+# return True only when this failure locked the account
 def record_failure(email):
     if not config.LOCKOUT:
-        return
+        return False
 
     user = query(
         "SELECT id, failed_attempts FROM users WHERE email = ?",
@@ -34,7 +35,7 @@ def record_failure(email):
         one=True,
     )
     if user is None:
-        return
+        return False
 
     attempts = user["failed_attempts"] + 1
     if attempts >= 5:
@@ -43,11 +44,13 @@ def record_failure(email):
             "UPDATE users SET failed_attempts = 0, locked_until = ? WHERE id = ?",
             (locked_until, user["id"]),
         )
-    else:
-        execute(
-            "UPDATE users SET failed_attempts = ? WHERE id = ?",
-            (attempts, user["id"]),
-        )
+        return True
+
+    execute(
+        "UPDATE users SET failed_attempts = ? WHERE id = ?",
+        (attempts, user["id"]),
+    )
+    return False
 
 # clear failed attempts and lock time after a successful login
 def reset_failures(email):

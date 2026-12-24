@@ -27,9 +27,9 @@
                         {% for appt in appointments %}
                         <tr>
                             <td data-label="Doctor">{{ appt.doctor_name }}</td>
-                            <td data-label="Start Time">{{ appt.start_time }}</td>
+                            <td data-label="Start Time">{{ appt.start_time|nice_time }}</td>
                             <td data-label="Status"><span class="badge status-{{ appt.status }}">{{ appt.status|replace("_", " ") }}</span></td>
-                            <td data-label="Booked At">{{ appt.booked_at }}</td>
+                            <td data-label="Booked At">{{ appt.booked_at|nice_time }}</td>
                             <td data-label="Actions">
                                 <div class="actions">
                                     <!-- Link to the note page -->

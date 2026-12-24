@@ -274,6 +274,18 @@ a:hover {
     font-weight: 800;
     animation: pulse 1.8s ease-out 0.5s 3;
 }
+/* Green version for messages that say something worked */
+.flash-success {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.18), rgba(52, 211, 153, 0.05) 60%), var(--surface);
+    color: #a7f3d0;
+    box-shadow: 0 12px 40px rgba(52, 211, 153, 0.15);
+}
+.flash-success::before {
+    content: "\2713";
+    background: var(--green);
+    animation: none;
+}
 /* Shine line that sweeps across the banner once */
 .flash::after {
     content: "";
