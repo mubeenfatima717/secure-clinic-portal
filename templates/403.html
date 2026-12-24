@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied - Clinic Portal{% endblock %}
+
+{% block content %}
+    <!-- Shown for every blocked request, says nothing about whether the record exists -->
+    <div class="card">
+        <div class="page-head"><h1>403 Access Denied</h1></div>
+        <p class="subtitle">You do not have permission to do this.</p>
+        <div class="page-links">
+            <a href="/" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

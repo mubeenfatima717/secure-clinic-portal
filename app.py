@@ -1,4 +1,4 @@
-from flask import Flask, session, request, redirect, url_for
+from flask import Flask, session, request, redirect, url_for, render_template
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 import config
@@ -37,6 +37,11 @@ def no_store(response):
     if session.get("user_id") and request.endpoint != "static":
         response.headers["Cache-Control"] = "no-store"
     return response
+
+# show our own page when access control blocks a request
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template("403.html"), 403
 
 # redirect home page by user role or to login
 @app.route("/")
