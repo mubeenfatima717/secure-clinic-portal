@@ -1,6 +1,7 @@
 import base64
 import os
 import tempfile
+import threading
 import unittest
 from datetime import datetime, timedelta
 from cryptography.exceptions import InvalidTag
@@ -310,6 +311,30 @@ class SecurityTestCase(unittest.TestCase):
             ok, bad_id = verify_audit_chain()
             self.assertFalse(ok)
             self.assertEqual(bad_id, 2)
+
+    def test_audit_chain_survives_parallel_requests(self):
+        def write_rows():
+            for _ in range(10):
+                with app_module.app.app_context():
+                    log_event(1, "note_viewed", 1, "127.0.0.1")
+
+        threads = [threading.Thread(target=write_rows) for _ in range(6)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        with app_module.app.app_context():
+            self.assertEqual(query("SELECT COUNT(*) AS cnt FROM audit_log", one=True)["cnt"], 60)
+            self.assertEqual(verify_audit_chain(), (True, None))
+
+    def test_long_password_is_refused_without_a_crash(self):
+        resp = self.client.post(
+            "/register",
+            data={"name": "Long", "email": "long@clinic.test", "password": "a" * 80},
+        )
+        self.assertIn(b"Password is too long", resp.data)
+        self.assertIn(b"Invalid email or password.", self._login("p1@clinic.test", "a" * 80).data)
 
     # ------------------------------------------------------------------
     # 5. CSRF, Double-Booking & Anti-Hoarding

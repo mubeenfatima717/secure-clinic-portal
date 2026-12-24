@@ -1,8 +1,9 @@
 import hashlib
 import hmac
+import json
 from datetime import datetime
 import config
-from database import execute, query
+from database import execute, get_db, query
 
 _GENESIS_HASH = "GENESIS"
 
@@ -13,8 +14,9 @@ def _audit_key():
 
 
 def _compute_entry_hash(prev_hash, user_id, action, target_id, ip, time_str, email):
-    payload = f"{prev_hash}|{user_id}|{action}|{target_id}|{ip}|{time_str}|{email}".encode("utf-8")
-    return hmac.new(_audit_key(), payload, hashlib.sha256).hexdigest()
+    # json keeps the fields apart, so typed text like "a|b" cannot pass as two fields
+    payload = json.dumps([prev_hash, user_id, action, target_id, ip, time_str, email])
+    return hmac.new(_audit_key(), payload.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 # record an event in the audit_log table with an HMAC-SHA256 hash chain
@@ -24,6 +26,9 @@ def log_event(user_id, action, target_id, ip, email=None):
     if email is not None:
         email = email[:100]
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # lock the database first, so two requests cannot both link to the same last row
+    # execute() below commits, which releases the lock
+    get_db().execute("BEGIN IMMEDIATE")
     last = query(
         "SELECT entry_hash FROM audit_log ORDER BY id DESC LIMIT 1",
         one=True,
