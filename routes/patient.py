@@ -58,7 +58,7 @@ def book(slot_id):
             "INSERT INTO appointments (slot_id, patient_id, status, booked_at) VALUES (?, ?, 'booked', ?)",
             (slot_id, patient_id, now_str),
         )
-        flash("Appointment booked.")
+        flash("Appointment booked.", "success")
     except sqlite3.IntegrityError:
         flash("Slot already taken.")
         return redirect(url_for("patient.slots"))
@@ -115,7 +115,7 @@ def cancel(appointment_id):
         "UPDATE appointments SET status = 'cancelled', cancelled_at = ? WHERE id = ?",
         (now_str, appointment_id),
     )
-    flash("Appointment cancelled.")
+    flash("Appointment cancelled.", "success")
     return redirect(url_for("patient.appointments"))
 
 

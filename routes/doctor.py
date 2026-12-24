@@ -91,7 +91,7 @@ def write_note(appointment_id):
             )
 
         log_event(user_id, "note_saved", appointment_id, request.remote_addr)
-        flash("Note saved.")
+        flash("Note saved.", "success")
         return redirect(url_for("doctor.schedule"))
 
     plain_content = ""
@@ -145,5 +145,5 @@ def mark_status(appointment_id):
         "UPDATE appointments SET status = ? WHERE id = ?",
         (new_status, appointment_id),
     )
-    flash("Appointment status updated.")
+    flash("Appointment status updated.", "success")
     return redirect(url_for("doctor.schedule"))

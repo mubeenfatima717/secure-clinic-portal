@@ -38,7 +38,7 @@ def register():
             "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
             (name, email, password_hash, "patient"),
         )
-        flash("Account created. You can log in now.")
+        flash("Account created. You can log in now.", "success")
         return redirect(url_for("auth.login"))
 
     return render_template("register.html")
@@ -89,5 +89,5 @@ def login():
 @login_required
 def logout():
     session.clear()
-    flash("You have been logged out.")
+    flash("You have been logged out.", "success")
     return redirect(url_for("auth.login"))
