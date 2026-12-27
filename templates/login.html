@@ -2,9 +2,10 @@
 
 {% block title %}Login - Clinic Portal{% endblock %}
 
+{% block hero_size %}hero-tall{% endblock %}
+
 {% block content %}
     <div class="card auth-card">
-        <div class="emblem"></div>
         <div class="page-head"><h1>Login</h1></div>
         <p class="subtitle">Sign in to manage your appointments.</p>
 
@@ -12,14 +13,18 @@
         <form method="POST" action="/login" class="form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+            <div>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
 
-            <label for="password">Password</label>
-            <!-- Password box with show/hide button -->
-            <div class="password-box">
-                <input type="password" id="password" name="password" required>
-                <button type="button" id="toggle-btn" class="toggle-btn" onclick="togglePassword()">👁 Show</button>
+            <div>
+                <label for="password">Password</label>
+                <!-- Password box with show/hide button -->
+                <div class="password-box">
+                    <input type="password" id="password" name="password" required>
+                    <button type="button" id="toggle-btn" class="toggle-btn" onclick="togglePassword()">Show</button>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primary btn-block">Login</button>

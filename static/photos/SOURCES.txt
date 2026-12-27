@@ -1,0 +1,15 @@
+Photos from StockSnap, free to use (CC0). The people are models, not our users.
+The font in static/fonts is Instrument Sans (SIL Open Font License).
+
+doctor-ali.jpg: https://stocksnap.io/photo/male-doctor-XTPQ1UMFH1
+team.jpg: https://stocksnap.io/photo/health-care-0DCSAGJ9CM
+corridor.jpg: https://stocksnap.io/photo/doctors-hospital-5YUFL6LC0E
+doctor-sara.jpg: https://stocksnap.io/photo/female-doctor-WINC1QDMT4
+talk-1.jpg: https://stocksnap.io/photo/doctor-patient-WY8KTJHDJZ
+staff.jpg: https://stocksnap.io/photo/health-care-Z7PBRN5VXJ
+check-up.jpg: https://stocksnap.io/photo/ear-exam-TJSLVDWIA9
+doctor-tablet.jpg: https://stocksnap.io/photo/male-doctor-KN1OCKC4Y2
+consultation.jpg: https://stocksnap.io/photo/doctor-patient-7NQJS4WWQW
+talk-2.jpg: https://stocksnap.io/photo/doctor-patient-N9YCBA2UBU
+writing.jpg: https://stocksnap.io/photo/doctor-working-WTWX4BZ4FD
+desk.jpg: https://stocksnap.io/photo/stethoscope-medical-9M1HWW2JFV

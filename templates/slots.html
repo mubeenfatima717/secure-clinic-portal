@@ -2,6 +2,8 @@
 
 {% block title %}Available Slots - Clinic Portal{% endblock %}
 
+{% block photo %}doctor-ali{% endblock %}
+
 {% block content %}
     <div class="card">
         <div class="page-head">
@@ -23,7 +25,7 @@
                     </thead>
                     <tbody>
                         {% for slot in slots %}
-                        <tr>
+                        <tr data-doctor="{{ slot.doctor_name }}">
                             <td data-label="Doctor">{{ slot.doctor_name }}</td>
                             <td data-label="Start Time">{{ slot.start_time|nice_time }}</td>
                             <td data-label="Action">
