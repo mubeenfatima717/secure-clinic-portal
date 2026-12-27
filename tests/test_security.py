@@ -109,9 +109,7 @@ class SecurityTestCase(unittest.TestCase):
             follow_redirects=False,
         )
 
-    # ------------------------------------------------------------------
-    # 1. Authentication, Registration & Lockout (OWASP A07:2025)
-    # ------------------------------------------------------------------
+    # 1. register, login and lockout (A07)
     def test_register_forces_patient_role_and_validates_password(self):
         # Short password rejected
         resp = self.client.post(
@@ -158,9 +156,7 @@ class SecurityTestCase(unittest.TestCase):
         resp_11 = self._login("nonexistent10@clinic.test", "WrongPass!")
         self.assertEqual(resp_11.status_code, 429)
 
-    # ------------------------------------------------------------------
-    # 2. RBAC & IDOR Protection (OWASP A01:2025)
-    # ------------------------------------------------------------------
+    # 2. roles and ownership (A01)
     def test_unauthenticated_redirects_to_login(self):
         for path in ["/slots", "/appointments", "/schedule", f"/notes/{self.appt1_id}"]:
             resp = self.client.get(path, follow_redirects=False)
@@ -231,10 +227,8 @@ class SecurityTestCase(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn(b"Private clinical note", resp.data)
 
-    # ------------------------------------------------------------------
-    # 3. Cryptography & Novel CDE-v1 Dual-Cipher Envelope (OWASP A04:2025)
-    # ------------------------------------------------------------------
-    def test_notes_encrypted_with_cde1_in_database(self):
+    # 3. password hashing and note encryption (A04)
+    def test_notes_are_encrypted_in_database(self):
         secret_text = "Patient prescribed Lisinopril 10mg daily."
         self._login("ali@clinic.test")
         self.client.post(f"/note/{self.appt1_id}/edit", data={"content": secret_text})
@@ -255,7 +249,7 @@ class SecurityTestCase(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn(secret_text.encode("utf-8"), resp.data)
 
-    def test_cde1_blocks_ciphertext_transplant_and_tampering(self):
+    def test_copied_or_edited_note_does_not_open(self):
         ct = encrypt_note(
             "Sensitive psychiatric note",
             appointment_id=self.appt1_id,
@@ -268,11 +262,11 @@ class SecurityTestCase(unittest.TestCase):
             "Sensitive psychiatric note",
         )
 
-        # Transplanting ciphertext to another appointment/patient/doctor fails authentication
+        # a note copied to another appointment does not open
         with self.assertRaises(InvalidTag):
             decrypt_note(ct, self.appt2_id, self.pat2_id, self.doc2_id)
 
-        # Bit-flip tampering fails authentication
+        # a note with one changed bit does not open
         raw = bytearray(base64.urlsafe_b64decode(ct[len("CCV1:"):].encode("utf-8")))
         raw[-1] ^= 0x01
         tampered = "CCV1:" + base64.urlsafe_b64encode(bytes(raw)).decode("utf-8")
@@ -293,9 +287,7 @@ class SecurityTestCase(unittest.TestCase):
         self.assertEqual(decrypt_note(legacy_token, 1, 1, 1), "Legacy note")
         self.assertTrue(check_password("SecurePass123!", hash_password("SecurePass123!")))
 
-    # ------------------------------------------------------------------
-    # 4. Tamper-Evident Audit Hash-Chain
-    # ------------------------------------------------------------------
+    # 4. audit log
     def test_audit_log_hash_chain_detects_tampering(self):
         with app_module.app.app_context():
             log_event(self.pat1_id, "note_viewed", self.appt1_id, "127.0.0.1")
@@ -306,7 +298,7 @@ class SecurityTestCase(unittest.TestCase):
             self.assertTrue(ok)
             self.assertIsNone(bad_id)
 
-            # Simulate attacker altering row 2 in SQLite
+            # change row 2 like an attacker would
             execute("UPDATE audit_log SET action = 'login_ok' WHERE id = 2")
             ok, bad_id = verify_audit_chain()
             self.assertFalse(ok)
@@ -336,9 +328,7 @@ class SecurityTestCase(unittest.TestCase):
         self.assertIn(b"Password is too long", resp.data)
         self.assertIn(b"Invalid email or password.", self._login("p1@clinic.test", "a" * 80).data)
 
-    # ------------------------------------------------------------------
-    # 5. CSRF, Double-Booking & Anti-Hoarding
-    # ------------------------------------------------------------------
+    # 5. csrf, double booking and booking limit
     def test_csrf_protection_rejects_missing_token(self):
         app_module.app.config["WTF_CSRF_ENABLED"] = True
         try:
@@ -357,7 +347,7 @@ class SecurityTestCase(unittest.TestCase):
             resp = self.client.post(f"/book/{sid}", follow_redirects=True)
             self.assertIn(b"Appointment booked.", resp.data)
 
-        # 3rd rapid booking within 60s raises anti-hoarding score to 4 -> max_active drops to 2
+        # the third fast booking raises the score to 4, so the limit drops to 2
         resp = self.client.post(f"/book/{self.future_slot_ids[2]}", follow_redirects=True)
         self.assertIn(b"active booking limit (2)", resp.data)
         self.client.post("/logout")

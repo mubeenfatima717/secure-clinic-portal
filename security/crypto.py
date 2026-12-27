@@ -17,13 +17,13 @@ _CHAFF_LEN = 64
 _BUCKET_SIZE = 256
 
 
+# details of the appointment, so a note only opens where it belongs
 def _build_aad(appointment_id=0, patient_id=0, doctor_id=0):
     return f"appt={appointment_id}|patient={patient_id}|doctor={doctor_id}".encode("utf-8")
 
 
+# make three separate keys from FERNET_KEY: one for AES, one for ChaCha20, one for mixing
 def _derive_keys(master_key_bytes, salt, aad):
-    """Derive three independent 256-bit keys (AES-256-GCM, ChaCha20-Poly1305,
-    and Chaff-Permutation) via HKDF-SHA256 bound to the clinical context."""
     k_aes = HKDF(
         algorithm=hashes.SHA256(),
         length=32,
@@ -48,6 +48,7 @@ def _derive_keys(master_key_bytes, salt, aad):
     return k_aes, k_chacha, k_perm
 
 
+# keys for notes saved in our older CDE1 format
 def _derive_cde1_keys(master_key_bytes, salt, aad):
     k_aes = HKDF(
         algorithm=hashes.SHA256(),
@@ -64,15 +65,16 @@ def _derive_cde1_keys(master_key_bytes, salt, aad):
     return k_aes, k_chacha
 
 
+# fill the note with random bytes up to a multiple of 256, so its length is hidden
+# the first 4 bytes store the real length
 def _pad_to_bucket(raw_bytes):
-    """Pad plaintext to a multiple of _BUCKET_SIZE bytes with a 4-byte length prefix
-    and CSPRNG padding so ciphertext length does not leak note length."""
     payload = struct.pack(">I", len(raw_bytes)) + raw_bytes
     rem = len(payload) % _BUCKET_SIZE
     pad_len = (_BUCKET_SIZE - rem) if rem != 0 else 0
     return payload + os.urandom(pad_len)
 
 
+# remove the padding and return the real note
 def _unpad_bucket(padded_bytes):
     if len(padded_bytes) < 4:
         raise ValueError("Invalid padded plaintext.")
@@ -82,9 +84,8 @@ def _unpad_bucket(padded_bytes):
     return padded_bytes[4 : 4 + orig_len]
 
 
+# shuffle the positions 0 to length-1 (Fisher-Yates), the same key always gives the same order
 def _keyed_permutation(k_perm, length):
-    """Generate a deterministic bijective Fisher-Yates permutation of [0..length-1]
-    seeded by k_perm using SHA-256 in counter mode."""
     indices = list(range(length))
     counter = 0
     pool = b""
@@ -106,6 +107,7 @@ def _keyed_permutation(k_perm, length):
     return indices
 
 
+# add 64 random bytes (chaff) and shuffle everything
 def _interleave_with_chaff(inner_ct, k_perm):
     chaff = os.urandom(_CHAFF_LEN)
     combined = inner_ct + chaff
@@ -116,6 +118,7 @@ def _interleave_with_chaff(inner_ct, k_perm):
     return bytes(frame)
 
 
+# undo the shuffle and drop the random bytes
 def _deinterleave_chaff(frame, k_perm):
     if len(frame) <= _CHAFF_LEN:
         raise ValueError("Invalid chaff frame length.")
@@ -148,7 +151,7 @@ def check_password(password, hashed):
     return bcrypt.checkpw(password_bytes, hashed_bytes)
 
 
-# encrypt a note using ClinicChaff-v1 (Bucket Padding + AES-256-GCM + Keyed Chaff Permutation + ChaCha20-Poly1305)
+# encrypt a note with ClinicChaff-v1: pad, AES-256-GCM, mix in random bytes, ChaCha20-Poly1305
 def encrypt_note(text, appointment_id=0, patient_id=0, doctor_id=0):
     if not config.ENCRYPTION:
         return text
@@ -170,7 +173,7 @@ def encrypt_note(text, appointment_id=0, patient_id=0, doctor_id=0):
     return _CCV1_PREFIX + encoded
 
 
-# decrypt a note using ClinicChaff-v1 (with fallback for CDE1 and legacy Fernet tokens)
+# decrypt a note, also opens notes saved in the older CDE1 and Fernet formats
 def decrypt_note(text, appointment_id=0, patient_id=0, doctor_id=0):
     if not config.ENCRYPTION:
         return text
