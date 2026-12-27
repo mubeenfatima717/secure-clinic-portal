@@ -22,6 +22,10 @@ Built with Flask, SQLite, bcrypt, cryptography, Flask-WTF and Flask-Limiter.
 4. **Audit log.** Failed logins, lockouts, notes opened or saved, and refused requests are recorded. Each row is linked to the one before it with an HMAC, so edits can be detected.
 5. **Anti-hoarding.** Fast bookings, cancellations and no-shows lower a patient's booking limit.
 
+## Interface
+
+Every page has a turning 3D ring of photos at the top, made with Three.js in `static/ring.js`. It is only decoration: if the browser cannot run it, the pages still work. Pointing at a slot turns the ring to that doctor. The photos are free stock pictures of models (see `static/photos/SOURCES.txt`), and all files are served by the app, so nothing is loaded from other sites.
+
 ## Install
 
 You need Python 3.12 or newer.
