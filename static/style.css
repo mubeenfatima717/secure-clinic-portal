@@ -374,6 +374,13 @@ tbody tr:hover {
 }
 
 /* ---------- Small screens ---------- */
+@media (max-width: 1000px) {
+    /* let dates break here, so the buttons are not pushed off the side */
+    td[data-label="Start Time"],
+    td[data-label="Booked At"] {
+        white-space: normal;
+    }
+}
 @media (max-width: 760px) {
     .navbar {
         position: static;
